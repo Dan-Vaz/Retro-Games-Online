@@ -6,8 +6,11 @@ create table if not exists public.games (
   user_id uuid not null references auth.users(id) on delete cascade,
   name text not null,
   console_key text not null,
-  rom_path text not null,
-  bios_path text,
+  source text not null default 'upload', -- 'upload' (Supabase Storage) ou 'local' (pasta local do usuário)
+  rom_path text,          -- caminho no Storage, só para source='upload'
+  bios_path text,         -- caminho no Storage, só para source='upload'
+  local_rom_name text,    -- nome do arquivo na pasta local, só para source='local'
+  local_bios_name text,   -- nome do arquivo de BIOS na pasta local, só para source='local'
   created_at timestamptz not null default now()
 );
 

@@ -8,7 +8,8 @@ Salão de fliperama no navegador — biblioteca de jogos retro (Atari ao PlaySta
 
 - Vite + TypeScript (SPA estática) — o EmulatorJS manipula o DOM diretamente via um `loader.js` global, o que combina mal com SSR.
 - CSS puro, com os tokens de identidade visual do protótipo original (`fliperama.html`).
-- Supabase: Auth (email/senha) + Postgres (metadados da biblioteca) + Storage (arquivos de ROM/BIOS), tudo isolado por usuário via Row Level Security.
+- Supabase: Auth (email/senha) + Postgres (metadados da biblioteca) + Storage (arquivos de ROM/BIOS enviados por upload), tudo isolado por usuário via Row Level Security.
+- File System Access API (navegador) para jogos apontados a partir de uma **pasta local** — os bytes da ROM nunca saem do computador do usuário nem tocam o Supabase. Só funciona em Chrome/Edge desktop.
 - Servidor de netplay (WebSocket) separado, fora da Vercel — chega na Fase 3.
 
 ## Rodando localmente
@@ -19,7 +20,9 @@ cp .env.example .env.local   # preencha com as credenciais do seu projeto Supaba
 npm run dev
 ```
 
-Rode também `supabase/schema.sql` no SQL Editor do seu projeto Supabase antes do primeiro uso — cria a tabela `games`, ativa RLS e o bucket `library`.
+Rode também, no SQL Editor do seu projeto Supabase, nesta ordem:
+1. `supabase/schema.sql` — cria a tabela `games`, ativa RLS e o bucket `library` (primeiro uso).
+2. `supabase/migrations/002_local_source.sql` — adiciona suporte a jogos de pasta local (se o projeto já existia antes dessa migração).
 
 ## Estrutura
 
@@ -27,12 +30,14 @@ Rode também `supabase/schema.sql` no SQL Editor do seu projeto Supabase antes d
 index.html            # markup das views (login, biblioteca, salas, modal, player)
 supabase/
   schema.sql           # tabela games + RLS + bucket de storage
+  migrations/          # alterações incrementais do schema
 src/
   main.ts             # bootstrap da app
   consoles.ts         # mapa console → core do EmulatorJS + cor + BIOS
   supabase.ts         # cliente Supabase (lê env vars VITE_SUPABASE_*)
   auth.ts             # signup/login/logout (Supabase Auth)
-  library.ts          # CRUD da biblioteca (Supabase Postgres + Storage, por usuário)
+  library.ts          # CRUD da biblioteca (Supabase Postgres, por usuário) + resolução de mídia por fonte
+  localFiles.ts        # conexão com pasta local via File System Access API
   player.ts           # integração/ciclo de vida do EmulatorJS
   rooms.ts            # geração de código de sala
   utils.ts            # helpers (escapeHtml, shade)

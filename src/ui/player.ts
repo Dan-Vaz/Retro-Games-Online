@@ -1,5 +1,5 @@
 import { launchGame, teardownEmulator, type LaunchOptions } from '../player';
-import type { Game } from '../library';
+import { resolveGameMedia, type Game } from '../library';
 
 let playerView: HTMLElement;
 
@@ -14,8 +14,15 @@ export function initPlayerView(): void {
   });
 }
 
-export function openPlayer(game: Game, opts: LaunchOptions = {}): void {
-  launchGame(game, opts);
+export async function openPlayer(game: Game, opts: LaunchOptions = {}): Promise<void> {
+  let media;
+  try {
+    media = await resolveGameMedia(game);
+  } catch (err) {
+    alert(err instanceof Error ? err.message : 'Não foi possível abrir o jogo.');
+    return;
+  }
+  launchGame({ name: game.name, consoleKey: game.consoleKey, romUrl: media.romUrl, biosUrl: media.biosUrl }, opts);
   playerView.classList.add('open');
 }
 

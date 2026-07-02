@@ -1,5 +1,11 @@
-import { CONSOLES } from './consoles';
-import type { Game } from './library';
+import { CONSOLES, type ConsoleKey } from './consoles';
+
+export interface PlayableGame {
+  name: string;
+  consoleKey: ConsoleKey;
+  romUrl: string;
+  biosUrl: string | null;
+}
 
 declare global {
   interface Window {
@@ -45,7 +51,7 @@ export function teardownEmulator(): void {
     });
 }
 
-export function launchGame(game: Game, opts: LaunchOptions = {}): void {
+export function launchGame(game: PlayableGame, opts: LaunchOptions = {}): void {
   const consoleInfo = CONSOLES[game.consoleKey];
   teardownEmulator();
 

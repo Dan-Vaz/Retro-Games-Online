@@ -136,6 +136,11 @@
       <button class="icon-btn" id="close-modal">✕</button>
     </div>
     <div class="modal-body">
+      <div class="auth-tabs" id="source-tabs">
+        <button class="auth-tab active" data-source="upload" type="button">Enviar arquivo</button>
+        <button class="auth-tab" data-source="local" type="button">Pasta local</button>
+      </div>
+
       <div class="field">
         <label>Nome do jogo</label>
         <input id="f-name" placeholder="Ex: Sonic the Hedgehog" />
@@ -144,15 +149,43 @@
         <label>Console</label>
         <select id="f-console"></select>
       </div>
-      <div class="field">
-        <label>Arquivo da ROM</label>
-        <input type="file" id="f-rom" />
-        <div class="hint">Aceita .zip e formatos do console (ex: .nes, .sfc, .gba, .bin/.cue). Use apenas jogos que você possui.</div>
+
+      <div id="source-upload-fields">
+        <div class="field">
+          <label>Arquivo da ROM</label>
+          <input type="file" id="f-rom" />
+          <div class="hint">Aceita .zip e formatos do console (ex: .nes, .sfc, .gba, .bin/.cue). Use apenas jogos que você possui.</div>
+        </div>
+        <div class="field" id="bios-field" style="display:none">
+          <label>BIOS <span style="color:var(--amber)">(obrigatório neste console)</span></label>
+          <input type="file" id="f-bios" />
+          <div class="hint">Consoles como PlayStation e Sega CD precisam do arquivo de BIOS pra rodar.</div>
+        </div>
       </div>
-      <div class="field" id="bios-field" style="display:none">
-        <label>BIOS <span style="color:var(--amber)">(obrigatório neste console)</span></label>
-        <input type="file" id="f-bios" />
-        <div class="hint">Consoles como PlayStation e Sega CD precisam do arquivo de BIOS pra rodar.</div>
+
+      <div id="source-local-fields" class="hidden">
+        <div class="auth-error hidden" id="local-unsupported">
+          Seu navegador não suporta acesso a pastas locais. Isso funciona no Chrome ou Edge, no desktop.
+        </div>
+        <div class="field" id="local-connect-field">
+          <button class="btn-ghost" id="connect-folder-btn" type="button" style="width:100%">📁 Conectar pasta de ROMs</button>
+          <div class="hint">Os arquivos ficam só no seu computador — nada é enviado para servidor nenhum. Funciona em Chrome/Edge no desktop.</div>
+        </div>
+        <div id="local-picker-fields" class="hidden">
+          <div class="field">
+            <label>Pasta conectada</label>
+            <div class="hint" id="connected-folder-name" style="margin-top:0"></div>
+            <button class="btn-ghost" id="change-folder-btn" type="button" style="width:100%;margin-top:8px">Trocar pasta</button>
+          </div>
+          <div class="field">
+            <label>Arquivo da ROM</label>
+            <select id="f-rom-local"></select>
+          </div>
+          <div class="field" id="bios-field-local" style="display:none">
+            <label>BIOS <span style="color:var(--amber)">(obrigatório neste console)</span></label>
+            <select id="f-bios-local"></select>
+          </div>
+        </div>
       </div>
     </div>
     <div class="modal-foot">
