@@ -9,7 +9,7 @@ let notifyLibraryChanged: () => void = () => {};
 export function initLibraryView(onLibraryChange: () => void): void {
   notifyLibraryChanged = onLibraryChange;
   renderShelf();
-  renderGrid();
+  void renderGrid();
   wireAddModal();
 }
 
@@ -24,7 +24,7 @@ function renderShelf(): void {
   all.onclick = () => {
     activeFilter = 'all';
     renderShelf();
-    renderGrid();
+    void renderGrid();
   };
   shelf.appendChild(all);
 
@@ -37,17 +37,17 @@ function renderShelf(): void {
     chip.onclick = () => {
       activeFilter = key;
       renderShelf();
-      renderGrid();
+      void renderGrid();
     };
     shelf.appendChild(chip);
   });
 }
 
-function renderGrid(): void {
+async function renderGrid(): Promise<void> {
   const grid = document.getElementById('game-grid')!;
   const empty = document.getElementById('empty-state')!;
   const title = document.getElementById('lib-title')!;
-  const library = getLibrary();
+  const library = await getLibrary();
   const items = library.filter((g) => activeFilter === 'all' || g.consoleKey === activeFilter);
 
   title.textContent = activeFilter === 'all' ? 'Sua biblioteca' : CONSOLES[activeFilter].label;
@@ -82,10 +82,14 @@ function renderGrid(): void {
         <button class="icon-btn del" title="Remover">🗑</button>
       </div>`;
     card.querySelector<HTMLButtonElement>('.play-btn')!.onclick = () => openPlayer(g);
-    card.querySelector<HTMLButtonElement>('.del')!.onclick = () => {
-      removeGame(g.id);
-      renderGrid();
-      notifyLibraryChanged();
+    card.querySelector<HTMLButtonElement>('.del')!.onclick = async () => {
+      try {
+        await removeGame(g.id);
+        await renderGrid();
+        notifyLibraryChanged();
+      } catch (err) {
+        alert(err instanceof Error ? err.message : 'Não foi possível remover o jogo.');
+      }
     };
     grid.appendChild(card);
   });
@@ -95,6 +99,7 @@ function wireAddModal(): void {
   const addModal = document.getElementById('add-modal')!;
   const consoleSelect = document.getElementById('f-console') as HTMLSelectElement;
   const modal = document.querySelector<HTMLElement>('.modal')!;
+  const saveBtn = document.getElementById('save-game') as HTMLButtonElement;
 
   function openAdd(): void {
     consoleSelect.innerHTML = Object.entries(CONSOLES)
@@ -124,7 +129,7 @@ function wireAddModal(): void {
   });
   consoleSelect.addEventListener('change', toggleBiosField);
 
-  document.getElementById('save-game')!.addEventListener('click', () => {
+  saveBtn.addEventListener('click', async () => {
     const nameInput = document.getElementById('f-name') as HTMLInputElement;
     const romInput = document.getElementById('f-rom') as HTMLInputElement;
     const biosInput = document.getElementById('f-bios') as HTMLInputElement;
@@ -147,18 +152,26 @@ function wireAddModal(): void {
       return;
     }
 
-    addGame({
-      name,
-      consoleKey: key,
-      romUrl: URL.createObjectURL(romFile),
-      biosUrl: biosFile ? URL.createObjectURL(biosFile) : null,
-    });
-
-    nameInput.value = '';
-    romInput.value = '';
-    biosInput.value = '';
-    closeAdd();
-    renderGrid();
-    notifyLibraryChanged();
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Enviando...';
+    try {
+      await addGame({
+        name,
+        consoleKey: key,
+        romFile,
+        biosFile: biosFile ?? null,
+      });
+      nameInput.value = '';
+      romInput.value = '';
+      biosInput.value = '';
+      closeAdd();
+      await renderGrid();
+      notifyLibraryChanged();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Não foi possível adicionar o jogo.');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Adicionar à biblioteca';
+    }
   });
 }

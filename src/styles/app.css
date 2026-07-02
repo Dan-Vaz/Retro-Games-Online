@@ -266,8 +266,6 @@ input[type=file]::file-selector-button{
   background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);color:var(--cyan);
   border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.4;margin-bottom:16px;text-align:left;
 }
-.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:18px 0}
-.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
 .user-badge{font-size:13px;color:var(--muted);padding:0 2px}
 
 .hidden{display:none!important}

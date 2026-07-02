@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js';
-import { signInWithEmail, signInWithGoogle, signOut, signUpWithEmail, onAuthStateChange } from '../auth';
+import { signInWithEmail, signOut, signUpWithEmail, onAuthStateChange } from '../auth';
 
 type AuthMode = 'signin' | 'signup';
 
@@ -63,15 +63,6 @@ export function initAuthView(onAuthenticated: () => void): void {
       showError(err instanceof Error ? err.message : 'Não foi possível autenticar.');
     } finally {
       submitBtn.disabled = false;
-    }
-  });
-
-  document.getElementById('auth-google')!.addEventListener('click', async () => {
-    hideMessages();
-    try {
-      await signInWithGoogle();
-    } catch (err) {
-      showError(err instanceof Error ? err.message : 'Não foi possível autenticar com Google.');
     }
   });
 

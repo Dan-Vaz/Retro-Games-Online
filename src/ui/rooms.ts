@@ -5,11 +5,11 @@ import { generateRoomCode } from '../rooms';
 import { openPlayer } from './player';
 
 export function initRoomsView(): void {
-  refreshRoomGameSelect();
+  void refreshRoomGameSelect();
 
-  document.getElementById('create-room')!.addEventListener('click', () => {
+  document.getElementById('create-room')!.addEventListener('click', async () => {
     const select = document.getElementById('room-game') as HTMLSelectElement;
-    const game = findGame(select.value);
+    const game = await findGame(select.value);
     if (!game) {
       alert('Adicione um jogo à biblioteca primeiro.');
       return;
@@ -17,14 +17,14 @@ export function initRoomsView(): void {
     openPlayer(game, { room: true, roomCode: generateRoomCode(), netplayServer: readNetplayServer() });
   });
 
-  document.getElementById('join-room')!.addEventListener('click', () => {
+  document.getElementById('join-room')!.addEventListener('click', async () => {
     const codeInput = document.getElementById('join-code') as HTMLInputElement;
     const code = codeInput.value.trim().toUpperCase();
     if (!code) {
       alert('Cole o código da sala.');
       return;
     }
-    const game = getLibrary()[0];
+    const game = (await getLibrary())[0];
     if (!game) {
       alert('Sem jogos na biblioteca. Peça a ROM ao host ou adicione a sua.');
       return;
@@ -39,10 +39,10 @@ function readNetplayServer(): string | undefined {
   return value || undefined;
 }
 
-export function refreshRoomGameSelect(): void {
+export async function refreshRoomGameSelect(): Promise<void> {
   const select = document.getElementById('room-game') as HTMLSelectElement | null;
   if (!select) return;
-  const library = getLibrary();
+  const library = await getLibrary();
   if (library.length === 0) {
     select.innerHTML = '<option value="">Adicione um jogo primeiro</option>';
     return;
