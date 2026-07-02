@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FLIPERAMA — salão de jogos online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header class="topbar">
+  <div class="logo">FLIPER<span>AMA</span></div>
+  <nav class="nav">
+    <button class="active" data-view="library">Biblioteca</button>
+    <button data-view="rooms">Salas</button>
+    <button class="btn-primary" id="add-btn">+ Adicionar jogo</button>
+  </nav>
+</header>
+
+<!-- ===== LIBRARY VIEW ===== -->
+<main id="library-view">
+  <section class="hero">
+    <div class="eyebrow">Salão de jogos • do Atari ao PlayStation</div>
+    <h1>O fliperama de novo <em>aberto</em>, agora no seu navegador.</h1>
+    <p>Sua coleção de clássicos rodando no PC e no celular, com controle na tela e salas pra jogar em co-op com a galera. Adicione suas ROMs e aperte start.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" id="hero-add">+ Adicionar meu primeiro jogo</button>
+      <button class="btn-ghost" data-view="rooms" id="hero-rooms">Criar uma sala →</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Consoles</h2><div class="rule"></div></div>
+    <div class="shelf" id="console-shelf"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2 id="lib-title">Sua biblioteca</h2><div class="rule"></div></div>
+    <div class="grid" id="game-grid"></div>
+    <div class="empty hidden" id="empty-state">
+      <h3>Nenhum jogo por aqui ainda</h3>
+      <p>Adicione um arquivo de ROM que você possui para começar a jogar. O sistema detecta o console e monta o gabinete pra você.</p>
+      <button class="btn-primary" id="empty-add">+ Adicionar jogo</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <b>FLIPERAMA</b> — protótipo com EmulatorJS. Você joga apenas ROMs que possui; nenhum jogo é distribuído aqui.
+  </footer>
+</main>
+
+<!-- ===== ROOMS VIEW ===== -->
+<main id="rooms-view" class="hidden">
+  <section class="hero" style="padding-bottom:10px">
+    <div class="eyebrow">Multiplayer • Co-op online</div>
+    <h1>Chame a <em>galera</em> pra sala.</h1>
+    <p>Crie uma sala com um jogo e compartilhe o código, ou entre numa sala existente. O segundo jogador aparece no controle 2 automaticamente.</p>
+  </section>
+
+  <section class="section">
+    <div class="rooms-grid">
+      <div class="room-card">
+        <h3><span class="dot" style="width:9px;height:9px;border-radius:3px;background:var(--neon);box-shadow:0 0 8px var(--neon)"></span> Criar sala</h3>
+        <p>Escolha um jogo da sua biblioteca e abra a sala. Você joga com o controle 1.</p>
+        <div class="field">
+          <label>Jogo</label>
+          <select id="room-game"></select>
+        </div>
+        <div class="field">
+          <label>Nome da sala</label>
+          <input id="room-name" placeholder="Ex: Salão do Zé" />
+        </div>
+        <button class="btn-primary" id="create-room" style="width:100%">Abrir sala</button>
+      </div>
+
+      <div class="room-card">
+        <h3><span class="dot" style="width:9px;height:9px;border-radius:3px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)"></span> Entrar numa sala</h3>
+        <p>Tem um código de sala? Cole aqui e entre como jogador 2.</p>
+        <div class="field">
+          <label>Código da sala</label>
+          <input id="join-code" placeholder="Ex: SALA-4F2A" />
+        </div>
+        <button class="btn-ghost" id="join-room" style="width:100%">Entrar</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:22px;max-width:640px">
+      <label>Servidor de Netplay (avançado)</label>
+      <input id="netplay-server" placeholder="wss://seu-servidor-netplay.com" />
+      <div class="hint">O co-op online precisa de um servidor de sincronização. Enquanto estiver vazio, as salas funcionam localmente pra teste. Veja a nota abaixo pra subir o seu.</div>
+    </div>
+
+    <div class="callout">
+      <b>Sobre o co-op online:</b> o EmulatorJS já traz o cliente de netplay, mas ele precisa de um <b>servidor</b> pra conectar os jogadores. Você hospeda esse servidor (Node.js) e cola o endereço <code style="background:var(--panel);padding:1px 6px;border-radius:4px;color:var(--cyan)">wss://…</code> no campo acima. Passo a passo em <a href="https://emulatorjs.org/docs" target="_blank" rel="noopener">emulatorjs.org/docs</a> (seção Netplay).
+    </div>
+  </section>
+</main>
+
+<!-- ===== ADD GAME MODAL ===== -->
+<div class="overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Adicionar jogo</h2>
+      <button class="icon-btn" id="close-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Nome do jogo</label>
+        <input id="f-name" placeholder="Ex: Sonic the Hedgehog" />
+      </div>
+      <div class="field">
+        <label>Console</label>
+        <select id="f-console"></select>
+      </div>
+      <div class="field">
+        <label>Arquivo da ROM</label>
+        <input type="file" id="f-rom" />
+        <div class="hint">Aceita .zip e formatos do console (ex: .nes, .sfc, .gba, .bin/.cue). Use apenas jogos que você possui.</div>
+      </div>
+      <div class="field" id="bios-field" style="display:none">
+        <label>BIOS <span style="color:var(--amber)">(obrigatório neste console)</span></label>
+        <input type="file" id="f-bios" />
+        <div class="hint">Consoles como PlayStation e Sega CD precisam do arquivo de BIOS pra rodar.</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="cancel-add">Cancelar</button>
+      <button class="btn-primary" id="save-game">Adicionar à biblioteca</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PLAYER VIEW ===== -->
+<div class="player-view" id="player-view">
+  <div class="player-bar">
+    <button class="icon-btn" id="exit-player">←</button>
+    <div>
+      <div class="title" id="player-title">Jogo</div>
+      <div class="meta" id="player-meta">Console</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="room-tag" id="room-tag">● SALA <span id="room-tag-code"></span></div>
+    <button class="icon-btn" id="fs-btn" title="Tela cheia">⛶</button>
+  </div>
+  <div id="game-wrap"><div id="game"></div></div>
+  <div class="player-note" id="player-note"></div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

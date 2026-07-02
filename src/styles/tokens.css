@@ -1,0 +1,13 @@
+:root{
+  --bg:#0B0A14;
+  --panel:#16132A;
+  --panel-2:#1E1A38;
+  --line:#2C2650;
+  --neon:#FF3E7F;
+  --cyan:#22D3EE;
+  --amber:#FFB020;
+  --text:#EDE9FF;
+  --muted:#8B86B8;
+  --radius:14px;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
