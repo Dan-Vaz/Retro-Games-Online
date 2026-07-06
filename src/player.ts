@@ -11,7 +11,7 @@ declare global {
   interface Window {
     EJS_player?: string;
     EJS_core?: string;
-    EJS_pathToData?: string;
+    EJS_pathtodata?: string; // atenção: o EmulatorJS usa esse nome todo minúsculo
     EJS_gameUrl?: string;
     EJS_gameName?: string;
     EJS_startOnLoaded?: boolean;
@@ -47,7 +47,13 @@ export function teardownEmulator(): void {
   Object.keys(win)
     .filter((k) => k.startsWith('EJS_'))
     .forEach((k) => {
-      delete win[k];
+      // algumas globais criadas pelo emulador (ex: EJS_Runtime) são
+      // não-configuráveis e não podem ser deletadas — cai pro undefined.
+      try {
+        delete win[k];
+      } catch {
+        win[k] = undefined;
+      }
     });
 }
 
@@ -67,7 +73,7 @@ export function launchGame(game: PlayableGame, opts: LaunchOptions = {}): void {
 
   window.EJS_player = '#game';
   window.EJS_core = consoleInfo.core;
-  window.EJS_pathToData = netplay ? NIGHTLY_CDN : STABLE_CDN;
+  window.EJS_pathtodata = netplay ? NIGHTLY_CDN : STABLE_CDN;
   window.EJS_gameUrl = game.romUrl;
   window.EJS_gameName = game.name;
   window.EJS_startOnLoaded = true;
@@ -84,7 +90,7 @@ export function launchGame(game: PlayableGame, opts: LaunchOptions = {}): void {
     : `No celular, o controle na tela aparece automaticamente. Toque em <code>⚙</code> dentro do emulador para saves, cheats e mapear o teclado/gamepad.`;
 
   const script = document.createElement('script');
-  script.src = window.EJS_pathToData + 'loader.js';
+  script.src = window.EJS_pathtodata + 'loader.js';
   script.id = 'ejs-loader';
   script.onerror = () => {
     document.getElementById('game')!.innerHTML = `
