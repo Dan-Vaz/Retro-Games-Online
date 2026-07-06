@@ -6,3 +6,7 @@ dist/
 .env.local
 *.tsbuildinfo
 .claude/settings.local.json
+
+# ROMs/BIOS nunca vao para o repositorio (regra do projeto: nunca distribuir
+# arquivos de jogo). Essa pasta e so para uso local com a File System Access API.
+Roms/
